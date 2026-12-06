@@ -1,0 +1,195 @@
+{
+  "results": [
+    {
+      "name": "首页渲染",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "三个主岛屿都在",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "吉祥物标注待授权替换",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "多选后显示已选 2 / 3",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "已选择徽标出现",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "进入需求条件矩阵",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "矩阵含三大分支",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "矩阵页展示港校官方链接",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "港大链接正确",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "岭南大学使用 ln.edu.hk（非 lingnan.edu.hk）",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "进入个人情况问答",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "侧边栏进度导航出现",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "共通字段已写入本地存储",
+      "pass": false,
+      "extra": "common_name=undefined"
+    },
+    {
+      "name": "刷新后恢复草稿（提示出现）",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "刷新后答案仍在",
+      "pass": false,
+      "extra": "common_name=undefined"
+    },
+    {
+      "name": "侧边栏可跳转到指定问题",
+      "pass": true,
+      "extra": "你目前处在哪个阶段？"
+    },
+    {
+      "name": "学习分支字段已记录",
+      "pass": true,
+      "extra": "{\"stage\":\"not_offered\"}"
+    },
+    {
+      "name": "取消分支弹出清理确认框",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "确认后共通字段仍保留",
+      "pass": false,
+      "extra": "common_name=undefined"
+    },
+    {
+      "name": "确认后已取消分支的字段被清理",
+      "pass": true,
+      "extra": "study_stage 存在=false"
+    },
+    {
+      "name": "侧边栏记录目的变更历史",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "Agent 面板打开",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "Agent 返回检索结果或降级说明",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Agent 结果带来源标注",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "前端不含知乎密钥字段",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "前端不含 Bearer 凭证",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "地图 SDK URL 不含 key 参数",
+      "pass": true,
+      "extra": "http://127.0.0.1:8787/assets/index-XdeG7qma.js"
+    },
+    {
+      "name": "进入备忘录结果页",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "备忘录含必办分组",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "备忘录含建议办分组",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "备忘录含官方链接",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "停留天数被截断到 7 天并说明",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "备忘录含风险提示与辟谣",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "提供导出 Markdown",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "提供打印 / 导出 PDF",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "提供复制全文",
+      "pass": false,
+      "extra": ""
+    },
+    {
+      "name": "移动端显示进度抽屉按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "移动端无横向溢出",
+      "pass": true,
+      "extra": "overflow=0px"
+    }
+  ],
+  "consoleErrors": []
+}

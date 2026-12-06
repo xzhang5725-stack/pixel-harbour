@@ -1,0 +1,603 @@
+/* ==========================================================================
+   像素港 PixelHarbour · 视觉层 V3「8-BIT OS」
+   在 pixel.css 之上覆写：中文像素字体、抖动（dither）背景、
+   窗口式控件、CRT 扫描线、8-bit 按钮物理感。
+   全部图形由 CSS 绘制，不引用任何位图素材。
+   ========================================================================== */
+
+/* ---------- 字体：开源像素中文字体（OFL 1.1，随包分发，离线可用） ---------- */
+@font-face {
+  font-family: 'ArkPixel';
+  src: url('../assets/fonts/ark-pixel-zh-hans.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'Zpix';
+  src: url('../assets/fonts/zpix.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 受控调色板，避免同屏颜色失控 */
+  --v3-night: #17102a;
+  --v3-plum: #2b1b45;
+  --v3-plum-2: #3d2760;
+  --v3-ink: #0f0a1a;
+  --v3-paper: #f8efd9;
+  --v3-paper-2: #e9dcbe;
+  --v3-paper-3: #d3c3a0;
+  --v3-sand: #ffd166;
+  --v3-coral: #ff5d73;
+  --v3-mango: #ff9f45;
+  --v3-leaf: #46d98a;
+  --v3-ocean: #2f9fb5;
+  --v3-ocean-deep: #1b6c80;
+  --v3-sky: #8ee4f5;
+  --v3-grape: #a06cff;
+  --v3-white: #fffdf5;
+
+  --v3-f: 'ArkPixel', 'Zpix', 'DotGothic16', 'PingFang SC', 'Microsoft YaHei', monospace;
+  --v3-px: 4px;
+  --v3-shadow: 4px 4px 0 var(--v3-ink);
+  --v3-shadow-lg: 8px 8px 0 rgba(15, 10, 26, 0.85);
+}
+
+/* ---------- 全局排版：中文也必须是像素字 ---------- */
+html {
+  font-size: 12px;
+}
+
+body,
+button,
+input,
+textarea,
+select,
+.btn,
+.badge,
+.panel,
+.option,
+.field,
+table {
+  font-family: var(--v3-f) !important;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-smooth: never;
+  font-variant-ligatures: none;
+  /* 关键：字距必须为 0，否则亚像素位移会让点阵字边缘发灰变糊 */
+  letter-spacing: 0 !important;
+  font-weight: 400 !important;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+}
+
+body {
+  font-size: 12px;
+  /* 行高取 12 的整数倍，避免基线落在半像素上 */
+  line-height: 24px;
+  color: var(--v3-ink);
+  background-color: var(--v3-ocean);
+  /* 硬色阶海面，取代连续渐变 */
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      #9fe8f7 0 12px,
+      #8ee4f5 12px 24px,
+      #6fd0e8 24px 36px,
+      #4fbcd6 36px 48px,
+      #2f9fb5 48px 60px,
+      #22879c 60px 72px,
+      #1b6c80 72px 84px
+    );
+  background-attachment: fixed;
+}
+
+/* 抖动网点层：4px 棋盘 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(15, 10, 26, 0.55) 0deg 90deg,
+      transparent 90deg 180deg
+    );
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+}
+
+/* 扫描线（CRT）— 默认开启，可在顶栏关闭 */
+body.crt::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.16) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: multiply;
+  animation: crt-flicker 6s steps(60, end) infinite;
+}
+
+@keyframes crt-flicker {
+  0%, 96%, 100% { opacity: 0.55; }
+  97% { opacity: 0.35; }
+  98% { opacity: 0.7; }
+}
+
+/* 选中态：像素高亮块 */
+::selection {
+  background: var(--v3-sand);
+  color: var(--v3-ink);
+  text-shadow: none;
+}
+
+/* 滚动条做成像素阶梯 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--v3-plum-2) var(--v3-paper-2);
+}
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--v3-paper-2);
+  border-left: 2px solid var(--v3-ink);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--v3-plum-2);
+  border: 2px solid var(--v3-ink);
+  box-shadow: inset 2px 2px 0 #6b4d94;
+}
+
+a {
+  color: #0b5f75;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  background: var(--v3-sand);
+  color: var(--v3-ink);
+}
+
+/* ---------- 顶栏：游戏 HUD ---------- */
+.topbar {
+  background: var(--v3-plum) !important;
+  border-bottom: 4px solid var(--v3-ink) !important;
+  box-shadow:
+    inset 0 2px 0 #6b4d94,
+    inset 0 -3px 0 #1a1029,
+    0 4px 0 rgba(15, 10, 26, 0.5) !important;
+  padding: 8px 14px !important;
+  gap: 10px !important;
+}
+
+.topbar__brand {
+  font-size: 12px !important;
+  letter-spacing: 2px;
+  color: var(--v3-sand) !important;
+  text-shadow:
+    2px 0 0 var(--v3-ink),
+    -2px 0 0 var(--v3-ink),
+    0 2px 0 var(--v3-ink),
+    0 -2px 0 var(--v3-ink),
+    4px 4px 0 #000 !important;
+}
+
+.topbar__tagline {
+  font-size: 12px !important;
+  color: var(--v3-sky) !important;
+  border-left: 2px solid #5b4180;
+  padding-left: 10px;
+}
+
+/* ---------- 按钮：8-bit 实体按键 ---------- */
+.btn {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.5px;
+  padding: 8px 14px !important;
+  border: 2px solid var(--v3-ink) !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
+    inset -2px -3px 0 rgba(15, 10, 26, 0.35),
+    4px 4px 0 var(--v3-ink) !important;
+  transition: none !important;
+  position: relative;
+  image-rendering: pixelated;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.12) saturate(1.05);
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.6),
+    inset -2px -3px 0 rgba(15, 10, 26, 0.35),
+    5px 5px 0 var(--v3-ink) !important;
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(4px, 4px) !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(15, 10, 26, 0.3),
+    0 0 0 var(--v3-ink) !important;
+}
+
+.btn:focus-visible {
+  outline: 2px dashed var(--v3-ink);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  filter: grayscale(0.7) brightness(0.95);
+  opacity: 0.6 !important;
+}
+
+.btn--sm {
+  font-size: 12px !important;
+  padding: 5px 9px !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.5),
+    3px 3px 0 var(--v3-ink) !important;
+}
+
+.btn--primary { background: var(--v3-leaf) !important; }
+.btn--danger { background: var(--v3-coral) !important; color: var(--v3-white) !important; }
+.btn--info { background: #4aa8e8 !important; color: var(--v3-white) !important; }
+.btn--grape { background: var(--v3-grape) !important; color: var(--v3-white) !important; }
+.btn--ghost { background: var(--v3-paper-2) !important; }
+
+/* ---------- 面板：窗口化 ---------- */
+.panel {
+  background: var(--v3-paper) !important;
+  border: 3px solid var(--v3-ink) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--v3-white),
+    inset 0 0 0 4px rgba(15, 10, 26, 0.18),
+    6px 6px 0 rgba(15, 10, 26, 0.85) !important;
+  padding: 18px !important;
+  position: relative;
+}
+
+.panel__title {
+  font-size: 24px !important;
+  color: var(--v3-plum) !important;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid var(--v3-ink);
+  padding-bottom: 8px;
+  margin-bottom: 14px !important;
+}
+
+.panel__title::before {
+  width: 10px !important;
+  height: 10px !important;
+  border: 2px solid var(--v3-ink) !important;
+  background: var(--v3-coral) !important;
+  box-shadow: 2px 2px 0 rgba(15, 10, 26, 0.4);
+}
+
+.panel__sub {
+  font-size: 12px !important;
+  color: #5a4a72 !important;
+  line-height: 1.95;
+}
+
+/* ---------- 徽章 ---------- */
+.badge {
+  font-size: 12px !important;
+  border: 2px solid var(--v3-ink) !important;
+  box-shadow: 2px 2px 0 rgba(15, 10, 26, 0.45);
+  padding: 1px 6px !important;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- 表单控件 ---------- */
+.field {
+  font-size: 12px !important;
+  background: var(--v3-white) !important;
+  border: 2px solid var(--v3-ink) !important;
+  box-shadow: inset 3px 3px 0 rgba(15, 10, 26, 0.14) !important;
+  padding: 8px 10px !important;
+}
+
+.field:focus {
+  outline: none !important;
+  background: #fffbe8 !important;
+  box-shadow:
+    inset 3px 3px 0 rgba(15, 10, 26, 0.14),
+    0 0 0 3px var(--v3-sand) !important;
+}
+
+/* ---------- 选项 ---------- */
+.option {
+  background: var(--v3-white) !important;
+  border: 2px solid var(--v3-ink) !important;
+  box-shadow: 3px 3px 0 rgba(15, 10, 26, 0.35) !important;
+  font-size: 12px !important;
+  transition: none !important;
+}
+
+.option:hover {
+  background: #fff7dc !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(15, 10, 26, 0.45) !important;
+}
+
+.option--selected {
+  background: var(--v3-sand) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--v3-ink),
+    3px 3px 0 rgba(15, 10, 26, 0.55) !important;
+}
+
+.option__box {
+  border: 2px solid var(--v3-ink) !important;
+  background: var(--v3-white) !important;
+  box-shadow: inset 2px 2px 0 rgba(15, 10, 26, 0.15);
+}
+
+.option--selected .option__box {
+  background: var(--v3-leaf) !important;
+}
+
+/* ---------- 提示条 ---------- */
+.notice {
+  border: 2px solid var(--v3-ink) !important;
+  box-shadow: 4px 4px 0 rgba(15, 10, 26, 0.5);
+  font-size: 12px !important;
+  line-height: 1.95;
+  padding: 10px 12px !important;
+}
+
+.notice__title {
+  font-size: 12px !important;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- 层级：像素字只有一档字重，靠字号与色块区分 ---------- */
+h1, h2, h3, h4, h5, strong, b, .panel__title, .modal__head, .question-card__title {
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  font-synthesis: none;
+}
+
+.panel__title { line-height: 24px; }
+h1 { line-height: 36px; }
+h2, h3 { line-height: 24px; }
+p, li, dd, dt, td, th { line-height: 24px; }
+
+/* 强调改为「底色 + 描边」，而不是加粗 */
+strong, b {
+  background: var(--v3-sand);
+  box-shadow: 0 0 0 1px var(--v3-sand);
+  padding: 0 1px;
+}
+
+.panel__title strong, h1 strong, h2 strong, h3 strong { background: transparent; box-shadow: none; }
+
+/* 禁用态：保持像素字清晰，只降饱和 */
+.btn:disabled {
+  opacity: 1 !important;
+  background: var(--v3-paper-3) !important;
+  color: #6b5b7d !important;
+  filter: none !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.4),
+    3px 3px 0 rgba(15, 10, 26, 0.35) !important;
+}
+
+/* 热榜：提高对比、右侧留白 */
+.hotbar { padding-right: 16px !important; }
+.hotbar__item { color: #f3e7c8 !important; }
+.hotbar__idx { color: var(--v3-mango) !important; }
+.hotbar__state { color: #b9a6d4 !important; padding-left: 8px; }
+
+/* 正文次级说明保持同一栅格 */
+.muted, .panel__sub, .option__hint, .modal__body { line-height: 24px; }
+
+/* 面包屑式步骤条：避免挤压换行 */
+.screen__step { letter-spacing: 0 !important; }
+
+/* ==========================================================================
+   层级与语义：字号只走 12 / 24 / 36 三档，靠色块与描边建立秩序
+   ========================================================================== */
+
+/* 问题标题：唯一的大标题层 */
+.question-card__title {
+  font-size: 24px !important;
+  line-height: 36px !important;
+  letter-spacing: 0 !important;
+  color: var(--v3-ink) !important;
+  margin: 0 0 10px !important;
+}
+
+.question-card__group {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--v3-white);
+  background: var(--v3-plum-2);
+  border: 2px solid var(--v3-ink);
+  padding: 0 8px;
+  margin-bottom: 10px;
+  box-shadow: 2px 2px 0 rgba(15, 10, 26, 0.5);
+}
+
+.question-card__desc {
+  font-size: 12px !important;
+  color: #4a3a63 !important;
+  line-height: 24px;
+  margin: 0 0 12px !important;
+}
+
+/* 步骤头：标题与步骤条分开，不再挤在一行抢同一权重 */
+.screen__title {
+  font-size: 24px !important;
+  line-height: 36px !important;
+  letter-spacing: 0 !important;
+  color: var(--v3-ink) !important;
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+.screen__step {
+  font-size: 12px !important;
+  border: 2px solid var(--v3-ink);
+  padding: 0 8px !important;
+  background: var(--v3-paper-2);
+  line-height: 20px;
+  box-shadow: 2px 2px 0 rgba(15, 10, 26, 0.35);
+}
+
+.screen__step.is-active {
+  background: var(--v3-sand) !important;
+  color: var(--v3-ink) !important;
+}
+
+.screen__step.is-done {
+  background: #cfeee0 !important;
+  color: #14532d !important;
+}
+
+/* 选项：选中 = 左侧色条 + 浅底，而不是整行高饱和 */
+.option--selected {
+  background: #fff6dc !important;
+  box-shadow:
+    inset 6px 0 0 var(--v3-mango),
+    inset 0 0 0 2px var(--v3-ink),
+    3px 3px 0 rgba(15, 10, 26, 0.55) !important;
+}
+
+.option--selected .option__box {
+  background: var(--v3-mango) !important;
+}
+
+/* 分组标签降级为「标签」 */
+.panel__sub,
+.muted {
+  color: #5a4a72 !important;
+}
+
+/* 计数与元信息统一写法，避免 18 / 25 的空格歧义 */
+.walk-progress__count {
+  font-size: 12px !important;
+  color: var(--v3-ink) !important;
+}
+
+/* 三只吉祥物统一整数倍：2x（32px）与 3x（48px） */
+.walk-progress__walker svg,
+.agent-fab svg {
+  image-rendering: pixelated;
+}
+
+/* 页脚统一基线，避免卡片右边界不齐 */
+.footer__grid {
+  gap: 16px;
+}
+
+/* 步骤头：浅底深字，标题与步骤条各占一行，避免与分支标签抢同一视觉权重 */
+.screen__head {
+  background: var(--v3-paper) !important;
+  border: 3px solid var(--v3-ink) !important;
+  box-shadow:
+    inset 2px 2px 0 var(--v3-white),
+    6px 6px 0 rgba(15, 10, 26, 0.8) !important;
+  color: var(--v3-ink) !important;
+  padding: 12px 14px !important;
+  gap: 10px !important;
+  align-items: flex-start !important;
+}
+
+.screen__head .screen__title {
+  flex: 1 1 100%;
+}
+
+.screen__steps {
+  margin-left: 0 !important;
+  gap: 6px !important;
+}
+
+.screen__step {
+  background: var(--v3-paper-2) !important;
+  color: #4a3a63 !important;
+}
+
+.screen__step.is-active {
+  background: var(--v3-plum) !important;
+  color: var(--v3-sand) !important;
+  box-shadow:
+    inset 2px 2px 0 #6b4d94,
+    3px 3px 0 var(--v3-ink) !important;
+}
+
+.screen__branch {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 0 8px;
+  border: 2px dashed #7a6795;
+  background: transparent;
+  color: #4a3a63;
+}
+
+/* ---------- 字体清晰度 ---------- */
+/* 扫描线若压在文字上会显著降低可读性：降低强度，且仅在开启时生效 */
+body.crt::after {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.07) 0 1px,
+    transparent 1px 4px
+  );
+  animation: none;
+}
+
+/* 关闭一切会让点阵字发虚的效果 */
+body,
+body * {
+  text-shadow: none;
+}
+
+.topbar__brand,
+.start-screen__logo,
+.screen__title,
+.panel__title,
+h1, h2, h3 {
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.topbar__brand {
+  text-shadow:
+    1px 0 0 var(--v3-ink),
+    -1px 0 0 var(--v3-ink),
+    0 1px 0 var(--v3-ink),
+    0 -1px 0 var(--v3-ink) !important;
+}
+
+/* 正文不再使用 0.4px 字距或半像素位移 */
+p, li, dd, dt, td, th, span, a, label, button {
+  letter-spacing: 0;
+}
+
+/* 深色底上的浅色小字提亮一档，避免"糊在底色里" */
+.muted {
+  color: #4a3a63 !important;
+}
+
+.topbar .muted,
+.footer .muted {
+  color: #cbb8e0 !important;
+}

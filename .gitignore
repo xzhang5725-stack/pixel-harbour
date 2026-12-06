@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 运行期数据（账号、备份）
+data/accounts.json
+data/backups.json
+
+# 环境变量：严禁提交
+.env
+.env.local
+.env.*.local
+
+# 编辑器与系统
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# E2E / 截图脚本产生的浏览器 profile（体积巨大，勿入库）
+docs/e2e/chrome-profile/
+docs/e2e/chrome-shot-profile/
+chrome-profile/
+chrome-shot-profile/
