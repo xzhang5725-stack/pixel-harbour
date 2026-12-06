@@ -62,7 +62,14 @@ const evalJs = async (expression) => {
   const r = await S('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
   return r.result?.value;
 };
-const goto = async () => { await S('Page.navigate', { url: BASE }); await sleep(2000); };
+const goto = async () => {
+  await S('Page.navigate', { url: BASE });
+  for (let i = 0; i < 40; i++) {
+    if (await evalJs(`!!document.querySelector('.start-screen, .app-shell')`)) break;
+    await sleep(250);
+  }
+  await sleep(600);
+};
 const bodyText = async () => (await evalJs(`document.body.innerText`)) ?? '';
 const clickSel = async (selector) => {
   const ok = await evalJs(`(() => { const e=document.querySelector(${JSON.stringify(selector)}); if(!e) return false; e.click(); return true; })()`);
@@ -86,7 +93,11 @@ const setLang = async (index) => {
 };
 /** 关闭首次新手引导（弹窗遮罩会拦截真实指针事件）。 */
 const dismissOnboarding = async () => {
-  await clickSel('.onboard-skip');
+  for (let i = 0; i < 20; i++) {
+    if (await clickSel('.onboard-skip')) break;
+    if (await evalJs(`!!document.querySelector('.screen__steps')`)) break;
+    await sleep(250);
+  }
   await sleep(300);
 };
 const clickPoint = async (selector) => {
@@ -110,6 +121,13 @@ await dismissOnboarding();
 
 // 1. 页面无运行时异常
 check('页面加载无运行时异常', errors.length === 0, errors.slice(0, 2).join(' | '));
+
+// 1b. 官方刘看山素材在当前 base 下可加载（GitHub Pages 子路径曾 404）
+const mascotProbe = await evalJs(`(() => {
+  const list = [...document.querySelectorAll('img.kanshan-official')];
+  return { count: list.length, loaded: list.filter(i => i.complete && i.naturalWidth > 0).length, src: list[0]?.getAttribute('src') || '' };
+})()`);
+check('刘看山官方素材加载成功', mascotProbe.count > 0 && mascotProbe.loaded === mascotProbe.count, JSON.stringify(mascotProbe));
 
 // 2. 英文模式无中文
 await setLang(3);

@@ -900,7 +900,7 @@ export function Mascot({ scale = 3, pose = 'idle', className, title, label, offi
   if (official) {
     return (
       <img
-        src="/kanshan-official.png"
+        src={`${import.meta.env.BASE_URL}kanshan-official.png`}
         className={`kanshan-official ${className ?? ''}`.trim()}
         alt={alt}
         title={title}

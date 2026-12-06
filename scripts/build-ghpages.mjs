@@ -1,7 +1,7 @@
 // 构建 GitHub Pages 专用产物：干净链接，跨域调用平台后端。
 // 用法：node scripts/build-ghpages.mjs
 import { build } from 'vite';
-import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,7 @@ writeFileSync(indexPath, html);
 
 const docsDir = resolve(root, 'docs');
 mkdirSync(docsDir, { recursive: true });
+rmSync(resolve(docsDir, 'assets'), { recursive: true, force: true });
 cpSync(outDir, docsDir, { recursive: true });
 
 const check = readFileSync(resolve(docsDir, 'index.html'), 'utf8');
