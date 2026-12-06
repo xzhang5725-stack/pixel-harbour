@@ -388,3 +388,16 @@
 **验证结果**：赛道方向与官网/截图交叉核对；提交时间、组队规则、材料类型与原创要求经多来源一致性核对；本批无代码改动，线上与本地构建保持 `index-DM8PLZrq.js`。
 
 **已知边界**：提交页需登录，字段以实际表单为准；报名、建队、提交与邮件需账号持有者执行；公开预览链接存在原创性合规疑问，已附确认邮件模板。
+
+---
+
+## 2026-12-07 GitHub 干净链接与计划书升级（GITHUB-PAGES）
+
+**用户反馈**：Demo 链接不要有平台字样与分享码乱码；把代码上传到 GitHub 并给出链接；计划书进一步完善，突出优势与趣味性，并提及知乎对港板块插件定位。
+
+**改动文件**：`web/src/components/HotBar.tsx`、`PhraseCards.tsx`、`MapPanel.tsx` 改为 `API_BASE + withShare` 跨域路径；新增 `scripts/build-ghpages.mjs` 与 `docs/` 部署产物；`scripts/e2e-v2.mjs` 兼容跨域 TTS 断言；新增 `scripts/diag-pages.mjs`；升级 `docs/HACKATHON-S3-SUBMISSION.md`；同步四份交付文档（详见 `docs/CHANGELOG-2026-12-07-github-pages.md`）。
+
+**验证结果**：typecheck 通过；单测 63+24；E2E 主流程本地与 GitHub Pages 各 24/24、batch10 8/8、batch11 18/18、batch12 22/22、batch13 9/9、batch14 13/13；控制台 0。仓库 README 200、`.env` 404；Pages 跨域 health 200 / TTS 11KB。临时令牌已删除。
+
+**已知边界**：Pages 版依赖平台后端，后端 502 时按既有降级运行；公开仓库与预览链接的合规疑问待官方确认。
+

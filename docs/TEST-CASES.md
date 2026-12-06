@@ -395,3 +395,15 @@ ls -lh web/public/kanshan-official.png
 - 本批无新增自动化用例；既有 E2E 结果继续有效，构建 `index-DM8PLZrq.js` 未变。
 - 人工核对项：赛道方向与官方截图一致；提交窗口、组队规则、材料类型与原创要求经多来源一致性核对；字段以登录后实际表单为准。
 - 待人工确认：是否已报名建队、账号实名与绑定、预览链接合规。
+
+## GitHub Pages 干净链接批次（2026-12-07）
+
+| 用例 | 步骤 | 预期 | 结果 |
+| --- | --- | --- | --- |
+| TC15-01 Pages 可访问 | 打开 `https://xzhang5725-stack.github.io/pixel-harbour/` | HTTP 200，标题正确，资源 200 | 通过 |
+| TC15-02 无平台字样 | 检查 HTML 与可见文本 | 不含平台字样与分享码查询串 | 通过 |
+| TC15-03 跨域 API | 从 Pages 域名请求 health / TTS | health 200，TTS `audio/mpeg` | 通过 |
+| TC15-04 主流程回归 | 在 Pages 链接跑 `e2e-v2.mjs` | 24/24，控制台 0 | 通过 |
+| TC15-05 移动端回归 | 在 Pages 链接跑 `e2e-batch14.mjs` | 13/13，无横向溢出 | 通过 |
+| TC15-06 仓库公开性 | 访问 README 与 `.env` | README 200，`.env` 404 | 通过 |
+
