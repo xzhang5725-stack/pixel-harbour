@@ -13,7 +13,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORY_LABELS, PHRASES, PHRASE_CATEGORIES, type Phrase, type PhraseCategory } from '../data/cantonese500';
 import { tri, useLang } from '../lib/i18n';
 import { playSfx } from '../lib/sfx';
-import { retell, mandarinTtsUrl } from '../lib/api';
+import { retell, mandarinTtsUrl, API_BASE } from '../lib/api';
+import { withShare } from '../lib/share';
 
 const LEARN_KEY = 'pixelharbour:phrases:v2';
 const VOICE_KEY = 'pixelharbour:phrase-voice:v2';
@@ -139,7 +140,7 @@ export function PhraseCards() {
     try {
       let url = audioCache.get(key);
       if (!url) {
-        const res = await fetch(`/api/tts?text=${encodeURIComponent(text)}&voice=${profile.id}`, {
+        const res = await fetch(withShare(`${API_BASE}/api/tts?text=${encodeURIComponent(text)}&voice=${profile.id}`), {
           signal: AbortSignal.timeout(20_000),
         });
         if (!res.ok) throw new Error(`tts ${res.status}`);

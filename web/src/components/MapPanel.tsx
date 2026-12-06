@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // 避免 ~800KB 的地图库进入首屏包，影响手机端打开速度。
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
+  API_BASE,
   fetchGovDatasets,
   fetchLandsdStyle,
   fetchMapSources,
@@ -65,7 +66,7 @@ function loadSdk(): Promise<boolean> {
     // 平台网关要求请求携带 sharecode，而腾讯 SDK 只会把子路径追加到 serviceHost 后面，
     // 所以把分享码放进路径段（服务端 /_TMapService/s/<code> 有对应路由）。
     const code = shareCode();
-    window._TMapSecurityConfig = { serviceHost: code ? `/_TMapService/s/${code}` : '/_TMapService' };
+    window._TMapSecurityConfig = { serviceHost: `${API_BASE}${code ? `/_TMapService/s/${code}` : '/_TMapService'}` };
 
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src="${SDK_URL}"]`,

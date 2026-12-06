@@ -6,6 +6,8 @@
  * 默认折叠；若后端返回香港相关条目则作为补充。绝不显示无关新闻。
  */
 import { useLang, tri, type Triple } from '../lib/i18n';
+import { API_BASE } from '../lib/api';
+import { withShare } from '../lib/share';
 import { useEffect, useState } from 'react';
 
 interface HotItem {
@@ -40,7 +42,7 @@ export function HotBar() {
     let alive = true;
     const load = async () => {
       try {
-        const res = await fetch('/api/zhihu/hot?limit=14');
+        const res = await fetch(withShare(`${API_BASE}/api/zhihu/hot?limit=14`));
         const json = (await res.json()) as { items?: HotItem[] };
         if (!alive) return;
         const relevant = (json.items ?? []).filter((it) =>
