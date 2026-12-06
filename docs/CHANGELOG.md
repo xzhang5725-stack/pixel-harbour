@@ -401,3 +401,16 @@
 
 **已知边界**：Pages 版依赖平台后端，后端 502 时按既有降级运行；公开仓库与预览链接的合规疑问待官方确认。
 
+---
+
+## 2026-12-07 最终提交字段与素材（FINAL-SUBMISSION）
+
+**用户反馈**：按六张表单截图整理最终完整答案；任务书/计划书必须契合主题、题目与比赛要求。
+
+**改动文件**：新增 `docs/FINAL-SUBMISSION-ANSWERS.md`、`docs/submission-assets/cover.png`、`docs/submission-assets/icon.png`、`scripts/build_submission_assets.py`；更新 `docs/HACKATHON-S3-SUBMISSION.md` 与四份交付文档（详见 `docs/CHANGELOG-2026-12-07-final-submission.md`）。
+
+**验证结果**：项目名称 10 字无表情；Demo 与 GitHub 链接均 HTTP 200；封面 1920×1080 PNG 201 KB；ICON 512×512 PNG 16 KB；两图视觉复查文字清晰、无重叠、无平台字样。计划书逐项覆盖创作思路、技术方案、知乎社区场景价值及赛道/题目契合。
+
+**已知边界**：队伍信息待填；预览链接合规确认待官方回复；本批不改动 Demo 功能，无需重新发布。
+
+
